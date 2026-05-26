@@ -21,10 +21,10 @@ export const notificationsApi = {
   },
 
   markAsRead(id: string) {
-    return apiClient.patch<{ success: boolean }>(`/api/broker/notifications/${id}/read`, {});
+    return apiClient.patch<{ success: boolean }>("/api/broker/notifications", { ids: [id] });
   },
 
   markAllAsRead() {
-    return apiClient.post<{ success: boolean }>("/api/broker/notifications/read-all", {});
+    return apiClient.patch<{ success: boolean }>("/api/broker/notifications", { markAllRead: true });
   },
 };

@@ -5,15 +5,15 @@ import { useContacts } from "@/src/hooks/useContacts";
 import { colors } from "@/src/theme/colors";
 import { Contact } from "@/src/api/contacts";
 
-const TYPES = ["ALL", "SELLER", "BUYER", "BOTH"] as const;
-const TYPE_LABELS: Record<string, string> = { ALL: "Vše", SELLER: "Prodejci", BUYER: "Kupci", BOTH: "Obojí" };
+const FILTERS = ["ALL", "with_vehicle", "without_vehicle", "follow_up"] as const;
+const FILTER_LABELS: Record<string, string> = { ALL: "Vše", with_vehicle: "S autem", without_vehicle: "Bez auta", follow_up: "Follow-up" };
 
 export default function ContactsList() {
   const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState<string>("ALL");
+  const [filter, setFilter] = useState<string>("ALL");
   const { data, isLoading, refetch } = useContacts(
     search || undefined,
-    typeFilter === "ALL" ? undefined : typeFilter
+    filter === "ALL" ? undefined : filter
   );
 
   const renderContact = ({ item }: { item: Contact }) => (
@@ -27,8 +27,7 @@ export default function ContactsList() {
         {item.city && <Text style={styles.city}>{item.city}</Text>}
       </View>
       <View style={styles.cardRight}>
-        <Text style={styles.badge}>{item.vehicleCount} aut</Text>
-        <Text style={styles.typeBadge}>{TYPE_LABELS[item.type] || item.type}</Text>
+        <Text style={styles.badge}>{item.totalVehicles} aut</Text>
       </View>
     </TouchableOpacity>
   );
@@ -50,14 +49,14 @@ export default function ContactsList() {
       />
 
       <View style={styles.filters}>
-        {TYPES.map((t) => (
+        {FILTERS.map((f) => (
           <TouchableOpacity
-            key={t}
-            style={[styles.filterChip, typeFilter === t && styles.filterChipActive]}
-            onPress={() => setTypeFilter(t)}
+            key={f}
+            style={[styles.filterChip, filter === f && styles.filterChipActive]}
+            onPress={() => setFilter(f)}
           >
-            <Text style={[styles.filterText, typeFilter === t && styles.filterTextActive]}>
-              {TYPE_LABELS[t]}
+            <Text style={[styles.filterText, filter === f && styles.filterTextActive]}>
+              {FILTER_LABELS[f]}
             </Text>
           </TouchableOpacity>
         ))}
@@ -104,6 +103,5 @@ const styles = StyleSheet.create({
   city: { fontSize: 12, color: "#9ca3af", marginTop: 1 },
   cardRight: { alignItems: "flex-end" },
   badge: { fontSize: 12, color: "#6b7280" },
-  typeBadge: { fontSize: 11, color: colors.primary, marginTop: 2, fontWeight: "500" },
   empty: { textAlign: "center", color: "#9ca3af", marginTop: 40, fontSize: 14 },
 });

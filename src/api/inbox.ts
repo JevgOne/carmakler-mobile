@@ -1,12 +1,10 @@
 import { apiClient } from "./client";
+import { BrokerVehicle } from "./broker";
 
 export interface InboxThread {
   vehicleId: string;
   vehicleName: string;
   vehicleImage: string | null;
-  unreadCount: number;
-  lastMessage: string;
-  lastMessageAt: string;
   inquiryCount: number;
 }
 
@@ -16,23 +14,34 @@ export interface Inquiry {
   buyerPhone: string;
   buyerEmail: string | null;
   message: string | null;
-  status: "NEW" | "REPLIED" | "CLOSED";
+  reply: string | null;
+  repliedAt: string | null;
+  status: string;
   createdAt: string;
-  replies: { id: string; message: string; createdAt: string; fromBroker: boolean }[];
 }
 
 export const inboxApi = {
-  getThreads() {
-    return apiClient.get<{ threads: InboxThread[] }>("/api/broker/inbox");
+  async getThreads() {
+    const data = await apiClient.get<{ vehicles: BrokerVehicle[] }>("/api/broker/vehicles");
+    const threads: InboxThread[] = data.vehicles
+      .filter((v) => v.inquiryCount > 0)
+      .map((v) => ({
+        vehicleId: v.id,
+        vehicleName: `${v.brand} ${v.model}`,
+        vehicleImage: v.primaryImage,
+        inquiryCount: v.inquiryCount,
+      }));
+    return { threads };
   },
 
   getVehicleInquiries(vehicleId: string) {
-    return apiClient.get<{ inquiries: Inquiry[]; vehicle: { brand: string; model: string; year: number } }>(
-      `/api/broker/inbox/${vehicleId}`
-    );
+    return apiClient.get<{ inquiries: Inquiry[] }>(`/api/vehicles/${vehicleId}/inquiries`);
   },
 
-  replyToInquiry(inquiryId: string, message: string) {
-    return apiClient.post<{ reply: { id: string } }>(`/api/broker/inbox/${inquiryId}/reply`, { message });
+  replyToInquiry(vehicleId: string, inquiryId: string, reply: string) {
+    return apiClient.put<{ inquiry: Inquiry }>(
+      `/api/vehicles/${vehicleId}/inquiries/${inquiryId}`,
+      { reply }
+    );
   },
 };

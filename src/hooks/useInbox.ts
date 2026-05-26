@@ -19,8 +19,8 @@ export function useVehicleInquiries(vehicleId: string) {
 export function useReplyToInquiry() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ inquiryId, message }: { inquiryId: string; message: string }) =>
-      inboxApi.replyToInquiry(inquiryId, message),
+    mutationFn: ({ vehicleId, inquiryId, reply }: { vehicleId: string; inquiryId: string; reply: string }) =>
+      inboxApi.replyToInquiry(vehicleId, inquiryId, reply),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["broker", "inbox"] });
     },

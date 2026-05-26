@@ -5,11 +5,11 @@ export interface Contact {
   name: string;
   phone: string;
   email: string | null;
-  type: "SELLER" | "BUYER" | "BOTH";
   city: string | null;
   note: string | null;
-  vehicleCount: number;
-  lastContactedAt: string | null;
+  totalVehicles: number;
+  totalSold: number;
+  lastContactAt: string | null;
   createdAt: string;
 }
 
@@ -19,19 +19,19 @@ export interface ContactDetail extends Contact {
 }
 
 export const contactsApi = {
-  getContacts(search?: string, type?: string) {
+  getContacts(search?: string, filter?: string) {
     const params = new URLSearchParams();
-    if (search) params.set("search", search);
-    if (type) params.set("type", type);
+    if (search) params.set("q", search);
+    if (filter) params.set("filter", filter);
     const qs = params.toString();
-    return apiClient.get<{ contacts: Contact[] }>(`/api/broker/contacts${qs ? `?${qs}` : ""}`);
+    return apiClient.get<{ contacts: Contact[] }>(`/api/contacts${qs ? `?${qs}` : ""}`);
   },
 
   getContact(id: string) {
-    return apiClient.get<ContactDetail>(`/api/broker/contacts/${id}`);
+    return apiClient.get<ContactDetail>(`/api/contacts/${id}`);
   },
 
-  createContact(data: { name: string; phone: string; email?: string; type: string; city?: string; note?: string }) {
-    return apiClient.post<{ contact: Contact }>("/api/broker/contacts", data);
+  createContact(data: { name: string; phone: string; email?: string; city?: string; note?: string }) {
+    return apiClient.post<{ contact: Contact }>("/api/contacts", data);
   },
 };

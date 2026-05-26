@@ -15,7 +15,7 @@ export default function VehicleInquiries() {
   const handleReply = (inquiryId: string) => {
     if (!replyText.trim()) return;
     replyMutation.mutate(
-      { inquiryId, message: replyText.trim() },
+      { vehicleId, inquiryId, reply: replyText.trim() },
       {
         onSuccess: () => {
           setReplyText("");
@@ -40,16 +40,16 @@ export default function VehicleInquiries() {
       {item.message && <Text style={styles.messageText}>{item.message}</Text>}
       <Text style={styles.date}>{new Date(item.createdAt).toLocaleString("cs-CZ")}</Text>
 
-      {item.replies.length > 0 && (
+      {item.reply && (
         <View style={styles.repliesSection}>
-          {item.replies.map((r) => (
-            <View key={r.id} style={[styles.replyBubble, r.fromBroker && styles.replyBubbleBroker]}>
-              <Text style={[styles.replyText, r.fromBroker && styles.replyTextBroker]}>{r.message}</Text>
+          <View style={[styles.replyBubble, styles.replyBubbleBroker]}>
+            <Text style={styles.replyTextBroker}>{item.reply}</Text>
+            {item.repliedAt && (
               <Text style={styles.replyDate}>
-                {new Date(r.createdAt).toLocaleString("cs-CZ", { hour: "2-digit", minute: "2-digit" })}
+                {new Date(item.repliedAt).toLocaleString("cs-CZ", { hour: "2-digit", minute: "2-digit" })}
               </Text>
-            </View>
-          ))}
+            )}
+          </View>
         </View>
       )}
 
@@ -76,9 +76,11 @@ export default function VehicleInquiries() {
           </View>
         </View>
       ) : (
-        <TouchableOpacity style={styles.replyTrigger} onPress={() => setReplyingTo(item.id)}>
-          <Text style={styles.replyTriggerText}>Odpovědět</Text>
-        </TouchableOpacity>
+        !item.reply && (
+          <TouchableOpacity style={styles.replyTrigger} onPress={() => setReplyingTo(item.id)}>
+            <Text style={styles.replyTriggerText}>Odpovědět</Text>
+          </TouchableOpacity>
+        )
       )}
     </View>
   );
@@ -89,11 +91,7 @@ export default function VehicleInquiries() {
         <TouchableOpacity onPress={() => router.back()}>
           <Text style={styles.backText}>← Zpět</Text>
         </TouchableOpacity>
-        {data?.vehicle && (
-          <Text style={styles.headerTitle}>
-            {data.vehicle.brand} {data.vehicle.model} ({data.vehicle.year})
-          </Text>
-        )}
+        <Text style={styles.headerTitle}>Dotazy k vozidlu</Text>
       </View>
 
       <FlatList
@@ -127,9 +125,8 @@ const styles = StyleSheet.create({
   repliesSection: { marginTop: 12, gap: 8 },
   replyBubble: { padding: 10, borderRadius: 10, backgroundColor: "#e5e7eb", alignSelf: "flex-start", maxWidth: "85%" },
   replyBubbleBroker: { backgroundColor: colors.primary, alignSelf: "flex-end" },
-  replyText: { fontSize: 13, color: "#374151" },
-  replyTextBroker: { color: "#fff" },
-  replyDate: { fontSize: 10, color: "#9ca3af", marginTop: 2 },
+  replyTextBroker: { fontSize: 13, color: "#fff" },
+  replyDate: { fontSize: 10, color: "rgba(255,255,255,0.7)", marginTop: 2 },
   replyTrigger: { marginTop: 10 },
   replyTriggerText: { fontSize: 13, color: colors.primary, fontWeight: "500" },
   replyBox: { marginTop: 10 },

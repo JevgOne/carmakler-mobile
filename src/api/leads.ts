@@ -39,6 +39,6 @@ export const leadsApi = {
   },
 
   updateLeadStatus(id: string, status: string, note?: string) {
-    return apiClient.patch<{ lead: Lead }>(`/api/leads/${id}`, { status, note });
+    return apiClient.put<{ lead: Lead }>(`/api/leads/${id}/status`, { status, note });
   },
 };
