@@ -15,6 +15,9 @@ export default function BrokerLayout() {
       <Tabs.Screen name="inbox" options={{ title: "Zprávy", tabBarIcon: () => null }} />
       <Tabs.Screen name="workflow" options={{ title: "Workflow", tabBarIcon: () => null }} />
       <Tabs.Screen name="profile" options={{ title: "Profil", tabBarIcon: () => null }} />
+      <Tabs.Screen name="contacts" options={{ href: null }} />
+      <Tabs.Screen name="leads" options={{ href: null }} />
+      <Tabs.Screen name="notifications" options={{ href: null }} />
     </Tabs>
   );
 }
