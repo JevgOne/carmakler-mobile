@@ -13,13 +13,18 @@
       "resizeMode": "contain",
       "backgroundColor": "#F97316"
     },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "cz.carmakler.app",
+      "buildNumber": "1",
       "infoPlist": {
         "NSFaceIDUsageDescription": "Přihlaste se pomocí Face ID",
         "NSCameraUsageDescription": "Fotografie vozidel a dílů",
-        "NSPhotoLibraryUsageDescription": "Výběr fotografií vozidel"
+        "NSPhotoLibraryUsageDescription": "Výběr fotografií vozidel",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -28,6 +33,7 @@
         "backgroundColor": "#F97316"
       },
       "package": "cz.carmakler.app",
+      "versionCode": 1,
       "permissions": [
         "CAMERA",
         "READ_EXTERNAL_STORAGE",

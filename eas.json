@@ -9,17 +9,21 @@
       "ios": {
         "simulator": true
       },
+      "channel": "development",
       "env": {
         "API_URL": "http://localhost:3000"
       }
     },
     "preview": {
       "distribution": "internal",
+      "channel": "preview",
       "env": {
-        "API_URL": "https://staging.carmakler.cz"
+        "API_URL": "https://carmakler.cz"
       }
     },
     "production": {
+      "autoIncrement": true,
+      "channel": "production",
       "env": {
         "API_URL": "https://carmakler.cz"
       }
@@ -29,10 +33,12 @@
     "production": {
       "ios": {
         "appleId": "REPLACE",
-        "ascAppId": "REPLACE"
+        "ascAppId": "REPLACE",
+        "appleTeamId": "REPLACE"
       },
       "android": {
-        "serviceAccountKeyPath": "./play-store-key.json"
+        "serviceAccountKeyPath": "./play-store-key.json",
+        "track": "internal"
       }
     }
   }
