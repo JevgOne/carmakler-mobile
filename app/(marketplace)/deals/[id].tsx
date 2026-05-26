@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useAuthStore } from "@/src/stores/auth";
 import {
   useOpportunity, useMilestones, useNegotiations,
-  useCreateInvestment, useRespondNegotiation, useAddMilestone,
+  useCreateInvestment, useCreateNegotiation, useRespondNegotiation, useAddMilestone,
 } from "@/src/hooks/useMarketplace";
 import {
   STATUS_LABELS, STATUS_COLORS, NEGOTIATION_STATUS_LABELS,
@@ -34,6 +34,7 @@ export default function DealDetailScreen() {
   const [investModalVisible, setInvestModalVisible] = useState(false);
   const [milestoneModalVisible, setMilestoneModalVisible] = useState(false);
   const [negResponseModalVisible, setNegResponseModalVisible] = useState(false);
+  const [negCreateModalVisible, setNegCreateModalVisible] = useState(false);
   const [selectedNegotiation, setSelectedNegotiation] = useState<Negotiation | null>(null);
 
   const opp = data?.opportunity;
@@ -271,6 +272,11 @@ export default function DealDetailScreen() {
             <Text style={styles.milestoneBtnText}>Přidat milník</Text>
           </TouchableOpacity>
         )}
+        {isDealer && opp.dealerId === user?.id && ["FUNDING", "FUNDED"].includes(opp.status) && (
+          <TouchableOpacity style={styles.negBtn} onPress={() => setNegCreateModalVisible(true)}>
+            <Text style={styles.negBtnText}>Zahájit vyjednávání</Text>
+          </TouchableOpacity>
+        )}
         {pendingNegotiations.length > 0 && (
           <TouchableOpacity style={styles.negBtn} onPress={() => {
             setSelectedNegotiation(pendingNegotiations[0]);
@@ -306,6 +312,14 @@ export default function DealDetailScreen() {
           onSuccess={() => { setNegResponseModalVisible(false); setSelectedNegotiation(null); refetch(); }}
         />
       )}
+
+      {/* Create Negotiation Modal */}
+      <CreateNegotiationModal
+        visible={negCreateModalVisible}
+        onClose={() => setNegCreateModalVisible(false)}
+        opportunityId={id}
+        onSuccess={() => { setNegCreateModalVisible(false); refetch(); }}
+      />
     </View>
   );
 }
@@ -517,6 +531,75 @@ function NegotiationResponseModal({ visible, onClose, negotiation, onSuccess }: 
 
           <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
             <Text style={styles.cancelBtnText}>Zavřít</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+// ── Create Negotiation Modal ──────────────────────────────────────
+
+function CreateNegotiationModal({ visible, onClose, opportunityId, onSuccess }: {
+  visible: boolean; onClose: () => void; opportunityId: string; onSuccess: () => void;
+}) {
+  const [dealerPct, setDealerPct] = useState("60");
+  const [message, setMessage] = useState("");
+  const createNeg = useCreateNegotiation();
+
+  const investorPct = 100 - (Number(dealerPct) || 0);
+
+  const handleSubmit = () => {
+    const pct = Number(dealerPct) || 0;
+    if (pct < 1 || pct > 99) return Alert.alert("Chyba", "Podíl musí být 1-99%");
+
+    createNeg.mutate(
+      { opportunityId, dealerSharePct: pct, investorSharePct: investorPct, message: message || undefined },
+      {
+        onSuccess: () => { setDealerPct("60"); setMessage(""); onSuccess(); },
+        onError: () => Alert.alert("Chyba", "Nepodařilo se vytvořit nabídku"),
+      },
+    );
+  };
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent>
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+          <Text style={styles.modalTitle}>Navrhnout rozdělení zisku</Text>
+          <Text style={styles.modalSub}>Zadejte váš navrhovaný podíl na zisku z flipu.</Text>
+
+          <Text style={styles.counterLabel}>Váš podíl — dealer (%)</Text>
+          <TextInput
+            style={styles.amountInput}
+            value={dealerPct}
+            onChangeText={setDealerPct}
+            keyboardType="numeric"
+          />
+          <Text style={styles.counterPreview}>
+            Dealer: {Number(dealerPct) || 0}% · Investor: {investorPct}%
+          </Text>
+
+          <TextInput
+            style={[styles.modalInput, { height: 60, textAlignVertical: "top" }]}
+            value={message}
+            onChangeText={setMessage}
+            placeholder="Zpráva pro investory (volitelné)"
+            multiline
+          />
+
+          <TouchableOpacity
+            style={[styles.submitBtn, createNeg.isPending && { opacity: 0.5 }]}
+            onPress={handleSubmit}
+            disabled={createNeg.isPending}
+          >
+            <Text style={styles.submitBtnText}>
+              {createNeg.isPending ? "Odesílám..." : "Odeslat nabídku"}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
+            <Text style={styles.cancelBtnText}>Zrušit</Text>
           </TouchableOpacity>
         </View>
       </View>
