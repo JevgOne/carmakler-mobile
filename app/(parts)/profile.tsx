@@ -1,0 +1,55 @@
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { router } from "expo-router";
+import { useAuthStore } from "@/src/stores/auth";
+import { useBiometric } from "@/src/hooks/useBiometric";
+import { colors } from "@/src/theme/colors";
+
+export default function PartsProfile() {
+  const { user, logout } = useAuthStore();
+  const { isAvailable, biometricType, biometricEnabled, setBiometricEnabled } = useBiometric();
+
+  const handleLogout = async () => {
+    await logout();
+    router.replace("/(auth)/login");
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Profil</Text>
+      <Text style={styles.name}>{user?.firstName} {user?.lastName}</Text>
+      <Text style={styles.email}>{user?.email}</Text>
+
+      {isAvailable && (
+        <TouchableOpacity
+          style={styles.biometricRow}
+          onPress={() => setBiometricEnabled(!biometricEnabled)}
+        >
+          <Text>{biometricType || "Biometric"} přihlášení</Text>
+          <Text style={{ color: colors.primary, fontWeight: "600" }}>
+            {biometricEnabled ? "Zapnuto" : "Vypnuto"}
+          </Text>
+        </TouchableOpacity>
+      )}
+
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <Text style={styles.logoutText}>Odhlásit se</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#fff", paddingTop: 60, paddingHorizontal: 24 },
+  title: { fontSize: 28, fontWeight: "700", marginBottom: 24 },
+  name: { fontSize: 20, fontWeight: "600", marginBottom: 4 },
+  email: { fontSize: 14, color: "#6b7280", marginBottom: 32 },
+  biometricRow: {
+    flexDirection: "row", justifyContent: "space-between", alignItems: "center",
+    paddingVertical: 16, borderTopWidth: 1, borderTopColor: "#e5e7eb",
+  },
+  logoutButton: {
+    marginTop: 32, paddingVertical: 16, borderRadius: 12,
+    backgroundColor: "#fee2e2", alignItems: "center",
+  },
+  logoutText: { color: "#ef4444", fontSize: 16, fontWeight: "600" },
+});

@@ -79,6 +79,13 @@ export default function LoginScreen() {
         >
           <Text style={styles.forgotText}>Zapomenuté heslo?</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.registerLink}
+          onPress={() => router.push("/(auth)/register")}
+        >
+          <Text style={styles.registerText}>Nemáte účet? Zaregistrujte se</Text>
+        </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
   );
@@ -144,6 +151,14 @@ const styles = StyleSheet.create({
   },
   forgotText: {
     color: colors.primary,
+    fontSize: 14,
+  },
+  registerLink: {
+    marginTop: 24,
+    alignItems: "center",
+  },
+  registerText: {
+    color: "#6b7280",
     fontSize: 14,
   },
 });
