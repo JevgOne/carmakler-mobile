@@ -1,11 +1,13 @@
 import {
   View, Text, FlatList, TouchableOpacity, Image,
-  ActivityIndicator, StyleSheet, RefreshControl,
+  StyleSheet, RefreshControl, Platform,
 } from "react-native";
+import React from "react";
 import { router } from "expo-router";
 import { useFavorites, useToggleFavorite } from "@/src/hooks/useBuyer";
 import { FUEL_LABELS } from "@/src/api/buyer";
 import { type Favorite } from "@/src/api/buyer";
+import { LoadingScreen } from "@/src/components/LoadingScreen";
 import { colors } from "@/src/theme/colors";
 
 export default function BuyerFavorites() {
@@ -15,11 +17,7 @@ export default function BuyerFavorites() {
   const favorites = data?.favorites ?? [];
 
   if (isLoading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   return (
@@ -34,6 +32,9 @@ export default function BuyerFavorites() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 20 }}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        removeClippedSubviews={Platform.OS === "android"}
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <Text style={styles.emptyTitle}>Žádné oblíbené</Text>
@@ -49,7 +50,7 @@ export default function BuyerFavorites() {
   );
 }
 
-function FavoriteCard({ favorite, onRemove }: { favorite: Favorite; onRemove: ReturnType<typeof useToggleFavorite> }) {
+const FavoriteCard = React.memo(function FavoriteCard({ favorite, onRemove }: { favorite: Favorite; onRemove: ReturnType<typeof useToggleFavorite> }) {
   if (favorite.listing) {
     const v = favorite.listing;
     const primaryImage = v.images?.find((i) => i.isPrimary) ?? v.images?.[0];
@@ -111,7 +112,7 @@ function FavoriteCard({ favorite, onRemove }: { favorite: Favorite; onRemove: Re
   }
 
   return null;
-}
+});
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },

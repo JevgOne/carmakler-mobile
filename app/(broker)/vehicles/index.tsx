@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { View, Text, FlatList, TouchableOpacity, Image, StyleSheet, RefreshControl } from "react-native";
+import React, { useState, useMemo } from "react";
+import { View, Text, FlatList, TouchableOpacity, Image, StyleSheet, RefreshControl, Platform } from "react-native";
 import { router } from "expo-router";
 import { useBrokerVehicles } from "@/src/hooks/useBrokerData";
 import { colors } from "@/src/theme/colors";
@@ -25,7 +25,7 @@ const STATUS_COLORS: Record<string, string> = {
   ARCHIVED: "#6b7280",
 };
 
-function VehicleCard({ vehicle }: { vehicle: BrokerVehicle }) {
+const VehicleCard = React.memo(function VehicleCard({ vehicle }: { vehicle: BrokerVehicle }) {
   const statusColor = STATUS_COLORS[vehicle.status] || "#9ca3af";
 
   const formatPrice = (price: number) =>
@@ -60,7 +60,7 @@ function VehicleCard({ vehicle }: { vehicle: BrokerVehicle }) {
       </View>
     </TouchableOpacity>
   );
-}
+});
 
 export default function VehicleListScreen() {
   const { data, isLoading, refetch } = useBrokerVehicles();
@@ -117,6 +117,9 @@ export default function VehicleListScreen() {
         renderItem={({ item }) => <VehicleCard vehicle={item} />}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        removeClippedSubviews={Platform.OS === "android"}
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text style={styles.emptyText}>

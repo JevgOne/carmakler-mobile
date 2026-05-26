@@ -4,6 +4,7 @@ import { useAuthStore } from "@/src/stores/auth";
 import { useBiometric } from "@/src/hooks/useBiometric";
 import { useMarketplaceStats } from "@/src/hooks/useMarketplace";
 import { type DealerStats, type InvestorStats } from "@/src/api/marketplace";
+import { LegalLinks } from "@/src/components/LegalLinks";
 import { colors } from "@/src/theme/colors";
 
 export default function MarketplaceProfile() {
@@ -77,6 +78,10 @@ export default function MarketplaceProfile() {
             <Text style={styles.settingsValue}>1.0.0</Text>
           </View>
         </View>
+      </View>
+
+      <View style={{ paddingHorizontal: 24 }}>
+        <LegalLinks />
       </View>
 
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>

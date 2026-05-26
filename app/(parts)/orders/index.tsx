@@ -1,4 +1,4 @@
-import { View, Text, FlatList, TouchableOpacity, RefreshControl, StyleSheet } from "react-native";
+import { View, Text, FlatList, TouchableOpacity, RefreshControl, StyleSheet, Platform } from "react-native";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useSupplierOrders } from "@/src/hooks/useParts";
@@ -63,6 +63,9 @@ export default function OrdersScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        removeClippedSubviews={Platform.OS === "android"}
         renderItem={({ item }) => {
           const sc = STATUS_COLORS[item.status] ?? STATUS_COLORS.PENDING;
           return (

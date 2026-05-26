@@ -2,6 +2,7 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-nati
 import { router } from "expo-router";
 import { useAuthStore } from "@/src/stores/auth";
 import { useBiometric } from "@/src/hooks/useBiometric";
+import { LegalLinks } from "@/src/components/LegalLinks";
 import { colors } from "@/src/theme/colors";
 
 export default function BuyerAccount() {
@@ -47,6 +48,10 @@ export default function BuyerAccount() {
             <Text style={styles.settingsValue}>1.0.0</Text>
           </View>
         </View>
+      </View>
+
+      <View style={{ paddingHorizontal: 24 }}>
+        <LegalLinks />
       </View>
 
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>

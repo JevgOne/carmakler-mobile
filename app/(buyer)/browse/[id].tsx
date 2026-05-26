@@ -1,11 +1,12 @@
 import {
   View, Text, ScrollView, Image, TouchableOpacity, Linking,
-  ActivityIndicator, StyleSheet, Dimensions,
+  StyleSheet, Dimensions,
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { useVehicleDetail } from "@/src/hooks/useBuyer";
 import { useToggleFavorite, useFavorites } from "@/src/hooks/useBuyer";
 import { FUEL_LABELS, TRANSMISSION_LABELS } from "@/src/api/buyer";
+import { LoadingScreen } from "@/src/components/LoadingScreen";
 import { colors } from "@/src/theme/colors";
 
 const { width } = Dimensions.get("window");
@@ -20,11 +21,7 @@ export default function VehicleDetailScreen() {
   const isFavorite = favData?.favorites?.some((f) => f.listingId === id) ?? false;
 
   if (isLoading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   if (!vehicle) {

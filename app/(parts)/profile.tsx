@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useAuthStore } from "@/src/stores/auth";
 import { useBiometric } from "@/src/hooks/useBiometric";
 import { useSupplierStats } from "@/src/hooks/useParts";
+import { LegalLinks } from "@/src/components/LegalLinks";
 import { colors } from "@/src/theme/colors";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -93,6 +94,10 @@ export default function PartsProfile() {
             <Text style={styles.settingsValue}>{ROLE_LABELS[user?.role ?? ""] || user?.role}</Text>
           </View>
         </View>
+      </View>
+
+      <View style={{ paddingHorizontal: 24 }}>
+        <LegalLinks />
       </View>
 
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>

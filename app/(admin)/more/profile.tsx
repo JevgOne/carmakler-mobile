@@ -1,6 +1,7 @@
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { useAuthStore } from "@/src/stores/auth";
+import { LegalLinks } from "@/src/components/LegalLinks";
 import { colors } from "@/src/theme/colors";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -17,7 +18,7 @@ export default function AdminProfile() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <View style={styles.header}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{user?.firstName?.[0]}{user?.lastName?.[0]}</Text>
@@ -49,10 +50,15 @@ export default function AdminProfile() {
         </View>
       </View>
 
+      <View style={{ paddingHorizontal: 24 }}>
+        <LegalLinks />
+      </View>
+
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
         <Text style={styles.logoutText}>Odhlásit se</Text>
       </TouchableOpacity>
-    </View>
+      <View style={{ height: 40 }} />
+    </ScrollView>
   );
 }
 

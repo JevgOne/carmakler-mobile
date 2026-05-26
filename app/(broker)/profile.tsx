@@ -1,7 +1,8 @@
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { useAuthStore } from "@/src/stores/auth";
 import { useBiometric } from "@/src/hooks/useBiometric";
+import { LegalLinks } from "@/src/components/LegalLinks";
 import { colors } from "@/src/theme/colors";
 
 export default function BrokerProfile() {
@@ -14,7 +15,7 @@ export default function BrokerProfile() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <Text style={styles.title}>Profil</Text>
       <Text style={styles.name}>{user?.firstName} {user?.lastName}</Text>
       <Text style={styles.email}>{user?.email}</Text>
@@ -34,10 +35,13 @@ export default function BrokerProfile() {
         </TouchableOpacity>
       )}
 
+      <LegalLinks />
+
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
         <Text style={styles.logoutText}>Odhlásit se</Text>
       </TouchableOpacity>
-    </View>
+      <View style={{ height: 40 }} />
+    </ScrollView>
   );
 }
 

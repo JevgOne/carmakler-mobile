@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, TouchableOpacity, FlatList, Image, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, FlatList, Image, StyleSheet, Platform } from "react-native";
 import { router } from "expo-router";
 import { useAdminVehicles } from "@/src/hooks/useAdmin";
 import { colors } from "@/src/theme/colors";
@@ -73,6 +73,9 @@ export default function AdminVehicleList() {
         refreshing={isLoading}
         onRefresh={refetch}
         contentContainerStyle={styles.list}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        removeClippedSubviews={Platform.OS === "android"}
         ListEmptyComponent={
           <Text style={styles.empty}>{isLoading ? "Načítám..." : "Žádná vozidla"}</Text>
         }

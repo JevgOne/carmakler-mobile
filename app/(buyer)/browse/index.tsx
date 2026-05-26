@@ -1,12 +1,13 @@
 import {
   View, Text, TextInput, FlatList, TouchableOpacity, Image,
-  ActivityIndicator, StyleSheet, RefreshControl,
+  StyleSheet, RefreshControl, Platform,
 } from "react-native";
+import React, { useState, useCallback } from "react";
 import { router } from "expo-router";
-import { useState, useCallback } from "react";
 import { usePublicVehicles } from "@/src/hooks/useBuyer";
 import { useToggleFavorite, useFavorites } from "@/src/hooks/useBuyer";
 import { FUEL_LABELS, TRANSMISSION_LABELS, type PublicVehicle } from "@/src/api/buyer";
+import { LoadingScreen } from "@/src/components/LoadingScreen";
 import { colors } from "@/src/theme/colors";
 
 const FUEL_FILTERS = [
@@ -111,13 +112,16 @@ export default function BrowseScreen() {
 
       {/* Vehicle List */}
       {isLoading ? (
-        <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 40 }} />
+        <LoadingScreen />
       ) : (
         <FlatList
           data={vehicles}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 20 }}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={handleRefresh} tintColor={colors.primary} />}
+          initialNumToRender={6}
+          maxToRenderPerBatch={8}
+          removeClippedSubviews={Platform.OS === "android"}
           ListEmptyComponent={
             <Text style={styles.empty}>Žádná vozidla nenalezena</Text>
           }
@@ -156,7 +160,7 @@ export default function BrowseScreen() {
   );
 }
 
-function VehicleCard({
+const VehicleCard = React.memo(function VehicleCard({
   vehicle, isFavorite, onPress, onToggleFavorite,
 }: {
   vehicle: PublicVehicle;
@@ -196,7 +200,7 @@ function VehicleCard({
       </View>
     </TouchableOpacity>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },

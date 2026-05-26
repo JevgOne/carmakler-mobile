@@ -5,6 +5,8 @@ import * as SplashScreen from "expo-splash-screen";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "@/src/stores/auth";
 import { usePushNotifications } from "@/src/hooks/usePushNotifications";
+import { ErrorBoundary } from "@/src/components/ErrorBoundary";
+import { OfflineBanner } from "@/src/components/OfflineBanner";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -47,8 +49,11 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <ErrorBoundary>
+        <StatusBar style="dark" />
+        <OfflineBanner />
+        <Stack screenOptions={{ headerShown: false }} />
+      </ErrorBoundary>
     </QueryClientProvider>
   );
 }

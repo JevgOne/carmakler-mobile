@@ -1,6 +1,6 @@
 import {
   View, Text, ScrollView, TextInput, TouchableOpacity, Alert,
-  ActivityIndicator, StyleSheet,
+  StyleSheet,
 } from "react-native";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import {
   useContract, useSignContract,
 } from "@/src/hooks/useOnboarding";
 import { QUIZ_QUESTIONS } from "@/src/api/onboarding";
+import { LoadingScreen } from "@/src/components/LoadingScreen";
 import { colors } from "@/src/theme/colors";
 
 const STEPS = ["Profil", "Dokumenty", "Kvíz", "Smlouva", "Schválení"];
@@ -315,7 +316,7 @@ function ContractStep() {
   };
 
   if (isLoading) {
-    return <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 40 }} />;
+    return <LoadingScreen />;
   }
 
   return (

@@ -3,6 +3,7 @@ import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
+import { router } from "expo-router";
 import { apiClient } from "../api/client";
 import { useAuthStore } from "../stores/auth";
 
@@ -39,8 +40,8 @@ export function usePushNotifications() {
 
     responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
       const data = response.notification.request.content.data;
-      if (data?.link) {
-        // Deep link navigation handled by Expo Router
+      if (data?.link && typeof data.link === "string") {
+        router.push(data.link as never);
       }
     });
 

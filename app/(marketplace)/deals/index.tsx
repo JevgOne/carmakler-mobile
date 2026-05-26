@@ -1,4 +1,4 @@
-import { View, Text, FlatList, TouchableOpacity, RefreshControl, StyleSheet } from "react-native";
+import { View, Text, FlatList, TouchableOpacity, RefreshControl, StyleSheet, Platform } from "react-native";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useAuthStore } from "@/src/stores/auth";
@@ -130,6 +130,9 @@ export default function DealsListScreen() {
         renderItem={renderOpportunity}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        initialNumToRender={6}
+        maxToRenderPerBatch={8}
+        removeClippedSubviews={Platform.OS === "android"}
         ListEmptyComponent={!isLoading ? <View style={styles.empty}><Text style={styles.emptyText}>Žádné příležitosti</Text></View> : null}
       />
 

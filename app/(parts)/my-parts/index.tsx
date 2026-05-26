@@ -1,4 +1,4 @@
-import { View, Text, FlatList, TouchableOpacity, Image, RefreshControl, StyleSheet } from "react-native";
+import { View, Text, FlatList, TouchableOpacity, Image, RefreshControl, StyleSheet, Platform } from "react-native";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useMyParts } from "@/src/hooks/useParts";
@@ -89,6 +89,9 @@ export default function MyPartsScreen() {
         renderItem={renderPart}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        removeClippedSubviews={Platform.OS === "android"}
         ListEmptyComponent={
           !isLoading ? (
             <View style={styles.empty}>
