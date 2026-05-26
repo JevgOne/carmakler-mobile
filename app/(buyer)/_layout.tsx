@@ -10,9 +10,10 @@ export default function BuyerLayout() {
         headerShown: false,
       }}
     >
-      <Tabs.Screen name="account" options={{ title: "Účet", tabBarIcon: () => null }} />
+      <Tabs.Screen name="browse" options={{ title: "Prohlížet", tabBarIcon: () => null }} />
       <Tabs.Screen name="favorites" options={{ title: "Oblíbené", tabBarIcon: () => null }} />
-      <Tabs.Screen name="orders" options={{ title: "Objednávky", tabBarIcon: () => null }} />
+      <Tabs.Screen name="account" options={{ title: "Účet", tabBarIcon: () => null }} />
+      <Tabs.Screen name="orders" options={{ href: null }} />
     </Tabs>
   );
 }

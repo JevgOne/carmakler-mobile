@@ -129,6 +129,94 @@ class ApiClient {
   delete<T>(path: string) {
     return this.request<T>(path, { method: "DELETE" });
   }
+
+  async upload<T>(path: string, formData: FormData): Promise<T> {
+    const authHeaders = await this.getAuthHeaders();
+    const url = `${this.baseUrl}${path}`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { ...authHeaders },
+      body: formData,
+    });
+
+    if (response.status === 401) {
+      if (!this.isRefreshing) {
+        this.isRefreshing = true;
+        this.refreshPromise = this.refreshToken();
+      }
+      const newToken = await this.refreshPromise;
+      this.isRefreshing = false;
+      this.refreshPromise = null;
+
+      if (newToken) {
+        const retryResponse = await fetch(url, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${newToken}` },
+          body: formData,
+        });
+        if (!retryResponse.ok) {
+          const errorData = await retryResponse.json().catch(() => ({}));
+          throw { error: errorData.error || "Upload failed", status: retryResponse.status } as ApiError;
+        }
+        return retryResponse.json();
+      }
+
+      await storage.clearAll();
+      throw { error: "Session expired", status: 401 } as ApiError;
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw { error: errorData.error || "Upload failed", status: response.status } as ApiError;
+    }
+
+    return response.json();
+  }
+
+  async uploadPut<T>(path: string, formData: FormData): Promise<T> {
+    const authHeaders = await this.getAuthHeaders();
+    const url = `${this.baseUrl}${path}`;
+
+    const response = await fetch(url, {
+      method: "PUT",
+      headers: { ...authHeaders },
+      body: formData,
+    });
+
+    if (response.status === 401) {
+      if (!this.isRefreshing) {
+        this.isRefreshing = true;
+        this.refreshPromise = this.refreshToken();
+      }
+      const newToken = await this.refreshPromise;
+      this.isRefreshing = false;
+      this.refreshPromise = null;
+
+      if (newToken) {
+        const retryResponse = await fetch(url, {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${newToken}` },
+          body: formData,
+        });
+        if (!retryResponse.ok) {
+          const errorData = await retryResponse.json().catch(() => ({}));
+          throw { error: errorData.error || "Upload failed", status: retryResponse.status } as ApiError;
+        }
+        return retryResponse.json();
+      }
+
+      await storage.clearAll();
+      throw { error: "Session expired", status: 401 } as ApiError;
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw { error: errorData.error || "Upload failed", status: response.status } as ApiError;
+    }
+
+    return response.json();
+  }
 }
 
 export const apiClient = new ApiClient(API_URL);
