@@ -31,6 +31,19 @@ export function useApproveVehicle() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "vehicles"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "vehicle"] });
+    },
+  });
+}
+
+export function useRejectVehicle() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => adminApi.rejectVehicle(id, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "vehicles"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "vehicle"] });
     },
   });
 }

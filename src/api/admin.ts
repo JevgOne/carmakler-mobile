@@ -69,7 +69,11 @@ export const adminApi = {
   },
 
   approveVehicle(id: string) {
-    return apiClient.post<{ vehicle: { id: string } }>(`/api/admin/vehicles/${id}/approve`);
+    return apiClient.post<{ vehicle: { id: string } }>(`/api/admin/vehicles/${id}/approve`, { action: "approve" });
+  },
+
+  rejectVehicle(id: string, reason: string) {
+    return apiClient.post<{ vehicle: { id: string } }>(`/api/admin/vehicles/${id}/approve`, { action: "reject", reason });
   },
 
   updateVehicle(id: string, data: Record<string, unknown>) {

@@ -1,6 +1,7 @@
-import { View, Text, TouchableOpacity, ScrollView, Image, StyleSheet, Alert, Linking } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView, Image, StyleSheet, Alert, Linking, TextInput, Modal } from "react-native";
+import { useState } from "react";
 import { useLocalSearchParams, router } from "expo-router";
-import { useAdminVehicleDetail, useApproveVehicle } from "@/src/hooks/useAdmin";
+import { useAdminVehicleDetail, useApproveVehicle, useRejectVehicle } from "@/src/hooks/useAdmin";
 import { colors } from "@/src/theme/colors";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -14,6 +15,9 @@ export default function AdminVehicleDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, isLoading } = useAdminVehicleDetail(id);
   const approveMutation = useApproveVehicle();
+  const rejectMutation = useRejectVehicle();
+  const [rejectModalVisible, setRejectModalVisible] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
   const vehicle = data?.vehicle;
 
   if (isLoading || !vehicle) {
@@ -32,12 +36,19 @@ export default function AdminVehicleDetail() {
   };
 
   const handleReject = () => {
-    Alert.prompt?.("Odmítnout vozidlo", "Důvod odmítnutí:", (reason) => {
-      if (reason) {
-        // TODO: implement reject API
-        Alert.alert("Odmítnuto", "Vozidlo bylo odmítnuto");
-      }
-    }) ?? Alert.alert("Odmítnutí", "Funkce odmítnutí bude brzy k dispozici");
+    setRejectReason("");
+    setRejectModalVisible(true);
+  };
+
+  const confirmReject = () => {
+    if (!rejectReason.trim()) {
+      Alert.alert("Chyba", "Důvod odmítnutí je povinný");
+      return;
+    }
+    rejectMutation.mutate(
+      { id: vehicle.id, reason: rejectReason.trim() },
+      { onSuccess: () => { setRejectModalVisible(false); Alert.alert("Odmítnuto", "Vozidlo bylo odmítnuto"); } }
+    );
   };
 
   const formatPrice = (price: number) =>
@@ -144,6 +155,31 @@ export default function AdminVehicleDetail() {
           </TouchableOpacity>
         </View>
       )}
+
+      <Modal visible={rejectModalVisible} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Odmítnout vozidlo</Text>
+            <Text style={styles.modalSubtitle}>Uveďte důvod odmítnutí:</Text>
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Důvod odmítnutí..."
+              value={rejectReason}
+              onChangeText={setRejectReason}
+              multiline
+              numberOfLines={3}
+            />
+            <View style={styles.modalActions}>
+              <TouchableOpacity style={styles.modalCancel} onPress={() => setRejectModalVisible(false)}>
+                <Text style={styles.modalCancelText}>Zrušit</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.modalConfirm} onPress={confirmReject} disabled={rejectMutation.isPending}>
+                <Text style={styles.modalConfirmText}>{rejectMutation.isPending ? "Odesílám..." : "Odmítnout"}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
@@ -188,4 +224,14 @@ const styles = StyleSheet.create({
   approveBtnText: { fontSize: 16, fontWeight: "600", color: "#fff" },
   rejectBtn: { flex: 1, paddingVertical: 14, borderRadius: 12, backgroundColor: "#FEF2F2", alignItems: "center" },
   rejectBtnText: { fontSize: 16, fontWeight: "600", color: "#EF4444" },
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
+  modalContent: { backgroundColor: "#fff", borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 24, paddingBottom: 40 },
+  modalTitle: { fontSize: 18, fontWeight: "700", marginBottom: 4 },
+  modalSubtitle: { fontSize: 14, color: "#6b7280", marginBottom: 16 },
+  modalInput: { borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, padding: 12, fontSize: 14, minHeight: 80, textAlignVertical: "top" },
+  modalActions: { flexDirection: "row", gap: 12, marginTop: 20 },
+  modalCancel: { flex: 1, paddingVertical: 14, borderRadius: 12, backgroundColor: "#F3F4F6", alignItems: "center" },
+  modalCancelText: { fontSize: 15, fontWeight: "600", color: "#374151" },
+  modalConfirm: { flex: 1, paddingVertical: 14, borderRadius: 12, backgroundColor: "#EF4444", alignItems: "center" },
+  modalConfirmText: { fontSize: 15, fontWeight: "600", color: "#fff" },
 });
