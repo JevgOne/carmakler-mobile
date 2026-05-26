@@ -163,7 +163,7 @@ export interface AdminBrokerItem {
   id: string;
   name: string;
   email: string;
-  phone: string;
+  phone: string | null;
   region: string;
   vehicles: number;
   status: string;
